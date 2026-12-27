@@ -11,6 +11,7 @@ Co-op font          Lexend, changed for wider spacing (SIL Open Font License, be
 Other fonts         Ubuntu Light, Hack, Noto Emoji and emoji-icon-font, built into egui
 Program             Rust, egui and eframe (MIT or Apache-2.0)
 Online games        Firebase JavaScript SDK (Apache-2.0)
+                    The downloaded app runs it with QuickJS, through rquickjs (MIT)
 
 Country Globe is not connected to any other geography game.
 
