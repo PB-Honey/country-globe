@@ -1,6 +1,6 @@
 // Keeps a copy of the app on the phone, so it opens without a connection.
-const NAME = "country-globe-d953d4b85d3b";
-const FILES = ["./", "globe.js", "globe.txt", "manifest.webmanifest", "icon-180.png", "icon-512.png"];
+const NAME = "country-globe-d3c9b03c0613";
+const FILES = ["./", "globe.js", "globe.txt", "online.js", "manifest.webmanifest", "icon-180.png", "icon-512.png"];
 addEventListener("install", e => e.waitUntil(
   caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => skipWaiting())));
 addEventListener("activate", e => e.waitUntil(

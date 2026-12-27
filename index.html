@@ -13,7 +13,7 @@
 </head>
 <body>
 <title>Country Globe</title>
-<meta name="claude:search" content="A spinnable globe of the world's 197 countries for learning them on a phone. Explore flags, capitals and languages, take typed or tapped quizzes, or find a mystery country by distance, as in Globle or Seterra.">
+<meta name="claude:search" content="A spinnable globe of the world's 197 countries for learning them. Explore flags, capitals and languages, take typed or tapped quizzes, or find a mystery country from how far off each guess was, alone or with others.">
 <style>
 /* one full-screen canvas, with a real text box laid over it when typing */
 :root { --bg: #f7f7f8; --ink: #333; --bar: #c8102e; }
@@ -42,6 +42,7 @@ body { background: var(--bg); }
   <input id="typing" type="text" aria-label="Answer" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
   <div id="loading"><span>Loading the globe</span><i><b></b></i></div>
 </div>
+<script src="online.js"></script>
 <script src="globe.js"></script>
 <script>
 (() => {
@@ -71,7 +72,7 @@ body { background: var(--bg); }
     if (typeof DecompressionStream === "undefined") return say("This browser is too old for the globe. It needs iOS 16.4 or later.");
     const reply = await fetch("globe.txt");
     if (!reply.ok) throw new Error(reply.status);
-    const bar = document.querySelector("#loading b"), total = 5945072;
+    const bar = document.querySelector("#loading b"), total = 6043304;
     let got = 0;
     const count = new TransformStream({ transform(part, out) {
       got += part.length; bar.style.width = Math.min(100, 100 * got / total) + "%"; out.enqueue(part);

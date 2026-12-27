@@ -1,11 +1,10 @@
-Country Globe for iPhone
+Country Globe for GitHub Pages
 
-These files are a small website. Put this whole folder on any https web host
-(GitHub Pages and Netlify both have free options), then on the iPhone:
+Upload everything in this folder to your country-globe repository, over the old files.
+On github.com: open the repository, Add file, Upload files, drag them in, Commit changes.
+The page updates within about 10 minutes. On a phone, close and reopen the app twice.
 
-1. Open the site's address in Safari.
-2. Tap Share, then Add to Home Screen.
-3. Open it once from the Home Screen while online. After that it works offline.
+The separate file firebase-rules.json does not go on GitHub. Paste its contents into the Rules tab of
+your Realtime Database at console.firebase.google.com, and click Publish.
 
-It needs iOS 16.4 or later. Opening index.html directly from the Files app won't work.
-Scores are saved on the phone and don't sync with the desktop app.
+It needs iOS 16.4 or later. Credits and licenses are in CREDITS.txt.
