@@ -3,20 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" id="theme-color" content="#f7f7f8">
+<meta name="theme-color" id="theme-color" content="#0c0b09">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <script>
   // On an iPhone's Home Screen the page may reach behind the clock. The clock is white then,
-  // so that is only for dark themes.
-  try {
-    if (localStorage.getItem("country-globe/dark") === "1") {
-      const bar = document.createElement("meta");
-      bar.name = "apple-mobile-web-app-status-bar-style";
-      bar.content = "black-translucent";
-      document.head.append(bar);
-    }
-  } catch {}
+  // so that is only for dark themes, like the one the app starts with.
+  let dark = "1";
+  try { dark = localStorage.getItem("country-globe/dark") ?? "1"; } catch {}
+  document.documentElement.dataset.dark = dark;
+  if (dark === "0") document.getElementById("theme-color").content = "#f7f7f8";
+  if (dark === "1") {
+    const bar = document.createElement("meta");
+    bar.name = "apple-mobile-web-app-status-bar-style";
+    bar.content = "black-translucent";
+    document.head.append(bar);
+  }
 </script>
 <meta name="apple-mobile-web-app-title" content="Country Globe">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -25,12 +27,12 @@
 <script>
   // The icon the player has chosen. A phone takes it when the app is added to its Home Screen.
   window.countryGlobeIcon = name => {
-    const part = name === "red" ? "" : "-" + name;
+    const part = name === "gold" ? "" : "-" + name;
     for (const link of document.querySelectorAll('link[rel="apple-touch-icon"], link[rel="icon"]')) link.href = `icon${part}-180.png`;
     document.querySelector('link[rel="manifest"]').href = `manifest${part}.webmanifest`;
     try { localStorage.setItem("country-globe/icon", name); } catch {}
   };
-  try { countryGlobeIcon((localStorage.getItem("country-globe/icon") || "red").replace(/[^a-z]/g, "")); } catch {}
+  try { countryGlobeIcon((localStorage.getItem("country-globe/icon") || "gold").replace(/[^a-z]/g, "")); } catch {}
 </script>
 </head>
 <body>
@@ -38,7 +40,8 @@
 <meta name="claude:search" content="A spinnable globe of the world's 197 countries for learning them. Explore flags, capitals and languages, take typed or tapped quizzes, or find a mystery country from how far off each guess was, alone or with others.">
 <style>
 /* one full-screen canvas, with a real text box laid over it when typing */
-:root { --bg: #f7f7f8; --ink: #333; --bar: #c8102e; }
+:root { --bg: #0c0b09; --ink: #f8f2e4; --bar: #d9ab3c; }
+[data-dark="0"] { --bg: #f7f7f8; --ink: #333; }
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
 body { background: var(--bg); }
 #app {
@@ -68,7 +71,7 @@ body { background: var(--bg); }
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
   padding: 24px; text-align: center; font: 16px/1.4 -apple-system, system-ui, sans-serif; color: var(--ink); pointer-events: none;
 }
-#loading i { display: block; width: 180px; height: 6px; border-radius: 3px; background: #0002; overflow: hidden; }
+#loading i { display: block; width: 180px; height: 6px; border-radius: 3px; background: #8884; overflow: hidden; }
 #loading b { display: block; width: 0; height: 100%; background: var(--bar); }
 </style>
 <div id="back"></div>
@@ -187,7 +190,7 @@ window.countryGlobePicture = (() => {
     if (typeof DecompressionStream === "undefined") return say("This browser is too old for the globe. It needs iOS 16.4 or later.");
     const reply = await fetch("globe.txt");
     if (!reply.ok) throw new Error(reply.status);
-    const bar = document.querySelector("#loading b"), total = 6555672;
+    const bar = document.querySelector("#loading b"), total = 6555000;
     let got = 0;
     const count = new TransformStream({ transform(part, out) {
       got += part.length; bar.style.width = Math.min(100, 100 * got / total) + "%"; out.enqueue(part);

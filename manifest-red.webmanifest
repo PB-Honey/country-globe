@@ -1,0 +1,12 @@
+{
+  "name": "Country Globe",
+  "short_name": "Country Globe",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0c0b09",
+  "theme_color": "#0c0b09",
+  "icons": [
+    { "src": "icon-red-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-red-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
