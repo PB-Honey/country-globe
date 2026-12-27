@@ -47,8 +47,8 @@ body { background: var(--bg); }
 }
 #map { display: block; width: 100%; height: 100%; outline: none; touch-action: none; -webkit-user-select: none; user-select: none; }
 .typing-box {
-  display: none; position: absolute; box-sizing: border-box; margin: 0; padding: 0 10px; border: 0; outline: 0;
-  background: transparent; font-family: -apple-system, system-ui, sans-serif; border-radius: 11px; text-overflow: ellipsis;
+  display: none; position: absolute; box-sizing: border-box; margin: 0; padding: 0 14px; border: 0; outline: 0;
+  background: transparent; font-family: -apple-system, system-ui, sans-serif; border-radius: 20px; text-overflow: ellipsis;
 }
 .typing-box { -webkit-appearance: none; appearance: none; -webkit-text-fill-color: currentcolor; }
 .typing-box::placeholder { color: inherit; opacity: .55; text-overflow: ellipsis; }
@@ -187,7 +187,7 @@ window.countryGlobePicture = (() => {
     if (typeof DecompressionStream === "undefined") return say("This browser is too old for the globe. It needs iOS 16.4 or later.");
     const reply = await fetch("globe.txt");
     if (!reply.ok) throw new Error(reply.status);
-    const bar = document.querySelector("#loading b"), total = 6542464;
+    const bar = document.querySelector("#loading b"), total = 6555672;
     let got = 0;
     const count = new TransformStream({ transform(part, out) {
       got += part.length; bar.style.width = Math.min(100, 100 * got / total) + "%"; out.enqueue(part);
