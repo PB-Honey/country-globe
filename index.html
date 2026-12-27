@@ -30,6 +30,8 @@ body { background: var(--bg); }
   background: transparent; font-family: -apple-system, system-ui, sans-serif; border-radius: 11px; text-overflow: ellipsis;
 }
 .typing-box::placeholder { color: inherit; opacity: .55; text-overflow: ellipsis; }
+#back { position: fixed; inset: -60px; background: center / cover no-repeat; display: none; }
+#pick { position: absolute; display: none; opacity: 0; margin: 0; cursor: pointer; font-size: 16px; }
 #loading {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
   padding: 24px; text-align: center; font: 16px/1.4 -apple-system, system-ui, sans-serif; color: var(--ink); pointer-events: none;
@@ -37,13 +39,60 @@ body { background: var(--bg); }
 #loading i { display: block; width: 180px; height: 6px; border-radius: 3px; background: #0002; overflow: hidden; }
 #loading b { display: block; width: 0; height: 100%; background: var(--bar); }
 </style>
+<div id="back"></div>
 <div id="app">
   <canvas id="map" tabindex="0" aria-label="Country Globe"></canvas>
   <input id="typing" class="typing-box" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+  <input id="pick" type="file" accept="image/*" aria-label="Choose a picture" tabindex="-1">
   <div id="loading"><span>Loading the globe</span><i><b></b></i></div>
 </div>
 <script src="online.js"></script>
 <script src="globe.js"></script>
+<script>
+// The player's own background picture. It is made smaller and kept in this browser.
+window.countryGlobePicture = (() => {
+  const KEY = "country-globe/picture", back = document.getElementById("back"), pick = document.getElementById("pick");
+  let tell = () => {}, loaded = "";
+  const read = () => { try { return localStorage.getItem(KEY) || ""; } catch { return ""; } };
+  async function shrink(file) {
+    const url = URL.createObjectURL(file), image = new Image();
+    try {
+      image.src = url;
+      await image.decode();
+      // smaller and smaller until the browser has room for it
+      for (const [side, quality] of [[1600, .82], [1200, .75], [800, .7]]) {
+        const scale = Math.min(1, side / Math.max(image.naturalWidth, image.naturalHeight));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+        const text = canvas.toDataURL("image/jpeg", quality);
+        if (text.length > 1800000 && side > 800) continue;
+        try { localStorage.setItem(KEY, text); return true; } catch {}
+      }
+      return false;
+    } finally { URL.revokeObjectURL(url); }
+  }
+  pick.addEventListener("change", async () => {
+    const file = pick.files[0];
+    pick.value = "";
+    if (!file) return;
+    tell(await shrink(file).catch(() => false));
+  });
+  return {
+    listen(callback) { tell = callback; },
+    place(style) { pick.style.cssText = style ? "display:block;" + style : ""; },
+    show(blur) {
+      const picture = blur === null ? "" : read();
+      if (picture !== loaded) back.style.backgroundImage = picture ? `url("${picture}")` : "";
+      loaded = picture;
+      back.style.display = picture ? "block" : "none";
+      back.style.filter = blur ? `blur(${blur}px)` : "";
+    },
+    remove() { try { localStorage.removeItem(KEY); } catch {} },
+  };
+})();
+</script>
 <script>
 (() => {
   const app = document.getElementById("app");
@@ -73,7 +122,7 @@ body { background: var(--bg); }
     if (typeof DecompressionStream === "undefined") return say("This browser is too old for the globe. It needs iOS 16.4 or later.");
     const reply = await fetch("globe.txt");
     if (!reply.ok) throw new Error(reply.status);
-    const bar = document.querySelector("#loading b"), total = 6433308;
+    const bar = document.querySelector("#loading b"), total = 6461748;
     let got = 0;
     const count = new TransformStream({ transform(part, out) {
       got += part.length; bar.style.width = Math.min(100, 100 * got / total) + "%"; out.enqueue(part);
