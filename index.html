@@ -27,9 +27,9 @@ body { background: var(--bg); }
 #map { display: block; width: 100%; height: 100%; outline: none; touch-action: none; -webkit-user-select: none; user-select: none; }
 .typing-box {
   display: none; position: absolute; box-sizing: border-box; margin: 0; padding: 0 10px; border: 0; outline: 0;
-  background: transparent; font-family: -apple-system, system-ui, sans-serif; border-radius: 8px;
+  background: transparent; font-family: -apple-system, system-ui, sans-serif; border-radius: 11px; text-overflow: ellipsis;
 }
-.typing-box::placeholder { color: inherit; opacity: .55; }
+.typing-box::placeholder { color: inherit; opacity: .55; text-overflow: ellipsis; }
 #loading {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
   padding: 24px; text-align: center; font: 16px/1.4 -apple-system, system-ui, sans-serif; color: var(--ink); pointer-events: none;
@@ -73,7 +73,7 @@ body { background: var(--bg); }
     if (typeof DecompressionStream === "undefined") return say("This browser is too old for the globe. It needs iOS 16.4 or later.");
     const reply = await fetch("globe.txt");
     if (!reply.ok) throw new Error(reply.status);
-    const bar = document.querySelector("#loading b"), total = 6236584;
+    const bar = document.querySelector("#loading b"), total = 6359152;
     let got = 0;
     const count = new TransformStream({ transform(part, out) {
       got += part.length; bar.style.width = Math.min(100, 100 * got / total) + "%"; out.enqueue(part);
