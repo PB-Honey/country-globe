@@ -22,6 +22,16 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script>
+  // The icon the player has chosen. A phone takes it when the app is added to its Home Screen.
+  window.countryGlobeIcon = name => {
+    const part = name === "red" ? "" : "-" + name;
+    for (const link of document.querySelectorAll('link[rel="apple-touch-icon"], link[rel="icon"]')) link.href = `icon${part}-180.png`;
+    document.querySelector('link[rel="manifest"]').href = `manifest${part}.webmanifest`;
+    try { localStorage.setItem("country-globe/icon", name); } catch {}
+  };
+  try { countryGlobeIcon((localStorage.getItem("country-globe/icon") || "red").replace(/[^a-z]/g, "")); } catch {}
+</script>
 </head>
 <body>
 <title>Country Globe</title>
@@ -33,7 +43,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: non
 body { background: var(--bg); }
 #app {
   position: fixed; top: 0; left: 0; right: 0; height: 100%; box-sizing: border-box; touch-action: none;
-  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
 }
 #map { display: block; width: 100%; height: 100%; outline: none; touch-action: none; -webkit-user-select: none; user-select: none; }
 .typing-box {
@@ -47,9 +57,11 @@ body { background: var(--bg); }
 .typing-box:-webkit-autofill { transition: background-color 99999s; }
 #back { position: fixed; inset: -60px; background: center / cover no-repeat; display: none; }
 #cover { position: fixed; inset: 0; display: none; }
-/* what a phone keeps free at the bottom, and a shade behind a white clock on a light page */
-#below { position: fixed; left: 0; right: 0; bottom: 0; height: env(safe-area-inset-bottom, 0px); }
-#clock { position: fixed; left: 0; right: 0; top: 0; height: env(safe-area-inset-top, 0px); display: none; background: linear-gradient(#0009, #0004 70%, #0000); pointer-events: none; }
+/* these measure the clock and the phone's own bar at the bottom, which the app reaches behind */
+#head { position: fixed; top: 0; width: 0; height: env(safe-area-inset-top, 0px); }
+#foot { position: fixed; bottom: 0; width: 0; height: env(safe-area-inset-bottom, 0px); }
+/* a shade behind a white clock on a light page */
+#clock { position: fixed; left: 0; right: 0; top: 0; height: env(safe-area-inset-top, 0px); display: none; background: linear-gradient(#0007, #0003 60%, #0000); pointer-events: none; }
 [data-dark="0"] #clock { display: block; }
 #pick { position: absolute; display: none; opacity: 0; margin: 0; cursor: pointer; font-size: 16px; }
 #loading {
@@ -61,7 +73,8 @@ body { background: var(--bg); }
 </style>
 <div id="back"></div>
 <div id="cover"></div>
-<div id="below"></div>
+<div id="foot"></div>
+<div id="head"></div>
 <div id="app">
   <canvas id="map" tabindex="0" aria-label="Country Globe"></canvas>
   <input id="typing" class="typing-box" type="search" name="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
@@ -138,11 +151,11 @@ window.countryGlobePicture = (() => {
     if (guess !== null) covered = guess;
     app.style.top = (view ? view.offsetTop : 0) + "px";
     app.style.height = rest + "px";
-    // the space for a phone's own bar at the bottom is behind the keyboard
-    const bar = parseFloat(getComputedStyle(app).paddingBottom) || 0;
-    covered = Math.max(0, covered - bar);
-    if (window.countryGlobeKeyboard !== covered) {
+    const foot = document.getElementById("foot").offsetHeight, head = document.getElementById("head").offsetHeight;
+    if (window.countryGlobeKeyboard !== covered || window.countryGlobeFoot !== foot || window.countryGlobeHead !== head) {
+      window.countryGlobeHead = head;
       window.countryGlobeKeyboard = covered;
+      window.countryGlobeFoot = foot;
       window.countryGlobeMoved?.();
     }
   }
@@ -174,7 +187,7 @@ window.countryGlobePicture = (() => {
     if (typeof DecompressionStream === "undefined") return say("This browser is too old for the globe. It needs iOS 16.4 or later.");
     const reply = await fetch("globe.txt");
     if (!reply.ok) throw new Error(reply.status);
-    const bar = document.querySelector("#loading b"), total = 6493052;
+    const bar = document.querySelector("#loading b"), total = 6542464;
     let got = 0;
     const count = new TransformStream({ transform(part, out) {
       got += part.length; bar.style.width = Math.min(100, 100 * got / total) + "%"; out.enqueue(part);
